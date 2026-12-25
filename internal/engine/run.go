@@ -19,6 +19,10 @@ type Request struct {
 	Author        string `json:"author,omitempty"`
 	MaxReviews    int    `json:"max_reviews"`
 	MaxResearches int    `json:"max_researches"`
+
+	// From the author's voice file. Only the writer receives them.
+	Voice       string   `json:"voice,omitempty"`
+	Experiences []string `json:"experiences,omitempty"`
 }
 
 type Summary struct {
@@ -111,7 +115,9 @@ func newInputs(style string, req Request, asOf time.Time) map[string]any {
 	}
 	return map[string]any{
 		"request": map[string]any{"topic": req.Topic, "as_of": asOf.Format(time.DateOnly)},
-		"style":   strings.NewReplacer("{{language}}", req.Language, "{{author}}", author).Replace(style),
+		"style":   strings.NewReplacer("{{language}}", req.Language, "{{author}}", author).Replace(style) + voiceGuide(req),
+		// Not an agent input. The engine checks the draft against it.
+		"experiences": req.Experiences,
 	}
 }
 
@@ -277,6 +283,11 @@ func (e *Engine) runStep(ctx context.Context, runtime Runtime, files store, name
 	seen[result.SessionID] = true
 	if err := spec.output.Validate(result.Output); err != nil {
 		return nil, fmt.Errorf("output contract: %w", err)
+	}
+	if stage.Role == "writer" {
+		if err := checkExperiences(result.Output, values["experiences"]); err != nil {
+			return nil, err
+		}
 	}
 	if stage.Role == "writer" {
 		var draft struct{ Post string }

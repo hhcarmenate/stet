@@ -49,6 +49,7 @@ func run(ctx context.Context, args []string) error {
 	maxReviews := flags.Int("max-reviews", 0, "maximum number of reviews (0 uses workflow default)")
 	maxResearches := flags.Int("max-researches", 0, "maximum number of research sessions, including the first (0 uses workflow default)")
 	author := flags.String("author", os.Getenv("STET_AUTHOR"), "who signs the post, for example \"Ada Lovelace, a backend developer\" (default $STET_AUTHOR)")
+	voiceFile := flags.String("voice", os.Getenv("STET_VOICE"), "file with samples of your writing and experiences you approve, or \"none\" (default $STET_VOICE or voice.md in $STET_HOME)")
 	outputDir := flags.String("output-dir", "", "local directory for run artifacts (default $STET_HOME/runs or ~/.stet/runs)")
 	showVersion := flags.Bool("version", false, "print the version and exit")
 	topicFile := flags.String("topic-file", "", "read topic from a UTF-8 file instead of an argument")
@@ -113,6 +114,7 @@ func run(ctx context.Context, args []string) error {
 	if !utf8.ValidString(byline) || len(byline) > 200 || strings.ContainsAny(byline, "\r\n") {
 		return fmt.Errorf("the author must be one line of UTF-8 text, at most 200 bytes")
 	}
+	request := engine.Request{Topic: topic, Language: strings.TrimSpace(*language), Author: byline, MaxReviews: *maxReviews, MaxResearches: *maxResearches}
 	var runtime engine.Runtime
 	switch *runtimeName {
 	case "claude":
@@ -121,6 +123,12 @@ func run(ctx context.Context, args []string) error {
 		runtime = mock.Adapter{}
 	default:
 		return fmt.Errorf("unknown runtime %q", *runtimeName)
+	}
+	if *resumeDir == "" && *deliveryDir == "" {
+		var err error
+		if request.Voice, request.Experiences, err = readVoice(*voiceFile); err != nil {
+			return err
+		}
 	}
 	workflow, err := engine.Load(definition.Files)
 	if err != nil {
@@ -141,7 +149,7 @@ func run(ctx context.Context, args []string) error {
 				return err
 			}
 		}
-		summary, err = workflow.Run(ctx, runtime, directory, engine.Request{Topic: topic, Language: strings.TrimSpace(*language), Author: byline, MaxReviews: *maxReviews, MaxResearches: *maxResearches})
+		summary, err = workflow.Run(ctx, runtime, directory, request)
 	}
 	if summary.RunID == "" {
 		return err
@@ -151,15 +159,16 @@ func run(ctx context.Context, args []string) error {
 
 // defaultOutputDir keeps runs out of whatever project the caller is working in.
 func defaultOutputDir() (string, error) {
-	home := os.Getenv("STET_HOME")
-	if home == "" {
-		user, err := os.UserHomeDir()
-		if err != nil {
-			return "", err
-		}
-		home = filepath.Join(user, ".stet")
+	home, err := stetHome()
+	return filepath.Join(home, "runs"), err
+}
+
+func stetHome() (string, error) {
+	if home := os.Getenv("STET_HOME"); home != "" {
+		return home, nil
 	}
-	return filepath.Join(home, "runs"), nil
+	user, err := os.UserHomeDir()
+	return filepath.Join(user, ".stet"), err
 }
 
 func buildVersion() string {

@@ -5,6 +5,13 @@
     "language": {"type": "string", "minLength": 1},
     "opinions_to_confirm": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "experiences_to_confirm": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "experience_sources": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["excerpt", "experience"],
+      "properties": {
+        "excerpt": {"type": "string", "minLength": 1},
+        "experience": {"type": "string", "minLength": 1}
+      }
+    }},
     "revision_notes": {"type": "array", "items": {
       "type": "object", "additionalProperties": false, "required": ["request_id", "action", "detail"],
       "properties": {
