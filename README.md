@@ -28,10 +28,13 @@ The engine is written in Go with the standard library only. The workflow, prompt
 
 ## Requirements
 
-- Claude Code 2.1.354 or later in the 2.1 series, signed in with a personal Pro, Max or Ultra subscription. Runs use that subscription's quota. API keys and managed Claude Code configurations are not supported.
-- Go 1.22 or later, only if you build from source.
+One of these, signed in with your subscription. Runs use its quota, and API keys are not supported.
 
-You can call Stet from several agents, but **Claude Code always does the editorial work**.
+- Claude Code 2.1.354 or later in the 2.1 series, with a personal Pro, Max or Ultra plan. Managed Claude Code configurations are not supported.
+- Codex 0.170 or later in the 0.x series, with a ChatGPT plan. See [Run it with Codex](#run-it-with-codex).
+To build from source you also need Go 1.22 or later.
+
+You can call Stet from several agents. Whichever you call it from, **Claude Code does the editorial work unless you pass `--runtime codex`**.
 
 ## Install
 
@@ -86,6 +89,18 @@ Each run keeps its reports, drafts, reviews, decisions and session traces in its
 ## What it can't promise
 
 Stet checks that the researcher really used the web tools, and an independent editor compares the draft with the research report. The editor works offline and does not open the sources again, so a wrong source can still get through. Read the draft and its sources before you post.
+
+## Run it with Codex
+
+```text
+stet --runtime codex -- "AI-assisted software development"
+```
+
+Use the same `--runtime` when you deliver or resume that run. The workflow, the prompts and the approval are the same, but the isolation is weaker:
+
+- Claude Code reports the tools of each session before it starts, and Stet checks that list. Codex doesn't report one. Stet turns off the shell, apps, plugins, subagents and web search where a role must not have it, but a few tools can't be removed, such as the one that edits files.
+- Every session runs in Codex's read-only sandbox, in an empty directory. Stet cancels it if the event log shows anything other than an allowed web search.
+- Codex adds your personal `AGENTS.md` to every session, so Stet refuses to run when there is one. To keep it, point `CODEX_HOME` to another directory, run `codex login` there and call Stet with that variable set.
 
 ## Development
 

@@ -16,6 +16,7 @@ import (
 
 	"github.com/hhcarmenate/stet/definition"
 	"github.com/hhcarmenate/stet/internal/claude"
+	"github.com/hhcarmenate/stet/internal/codex"
 	"github.com/hhcarmenate/stet/internal/engine"
 	"github.com/hhcarmenate/stet/internal/mock"
 )
@@ -41,10 +42,11 @@ func run(ctx context.Context, args []string) error {
 		fmt.Fprintln(flags.Output(), "       stet --resume <run-directory> --authorize-resume --instructions <brief> [additional budget options]")
 		flags.PrintDefaults()
 	}
-	runtimeName := flags.String("runtime", "claude", "role runtime: claude or mock")
+	runtimeName := flags.String("runtime", "claude", "role runtime: claude, codex or mock")
 	executable := flags.String("claude-bin", "", "absolute path to the native Claude Code binary")
-	model := flags.String("model", "", "optional Claude Code model override")
-	timeout := flags.Duration("timeout", 5*time.Minute, "timeout per Claude session")
+	codexBin := flags.String("codex-bin", "", "absolute path to the native Codex binary")
+	model := flags.String("model", "", "optional model override for the chosen runtime")
+	timeout := flags.Duration("timeout", 5*time.Minute, "timeout per session")
 	language := flags.String("language", "English", "language of the LinkedIn post")
 	maxReviews := flags.Int("max-reviews", 0, "maximum number of reviews (0 uses workflow default)")
 	maxResearches := flags.Int("max-researches", 0, "maximum number of research sessions, including the first (0 uses workflow default)")
@@ -117,6 +119,8 @@ func run(ctx context.Context, args []string) error {
 	switch *runtimeName {
 	case "claude":
 		runtime = &claude.Adapter{Binary: *executable, Model: *model, Timeout: *timeout}
+	case "codex":
+		runtime = &codex.Adapter{Binary: *codexBin, Model: *model, Timeout: *timeout}
 	case "mock":
 		runtime = mock.Adapter{}
 	default:
