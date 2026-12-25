@@ -12,6 +12,7 @@ import (
 
 	"github.com/hhcarmenate/stet/definition"
 	"github.com/hhcarmenate/stet/internal/engine"
+	"github.com/hhcarmenate/stet/internal/mock"
 )
 
 type historyInput struct {
@@ -61,7 +62,7 @@ type historyRuntime struct {
 
 func (r *historyRuntime) Name() string { return r.name }
 
-func (r *historyRuntime) Invoke(_ context.Context, inv engine.Invocation) (engine.Result, error) {
+func (r *historyRuntime) Invoke(ctx context.Context, inv engine.Invocation) (engine.Result, error) {
 	var input historyInput
 	if err := json.Unmarshal(inv.Input, &input); err != nil {
 		r.t.Fatal(err)
@@ -69,6 +70,8 @@ func (r *historyRuntime) Invoke(_ context.Context, inv engine.Invocation) (engin
 	r.calls = append(r.calls, inv.Role)
 	var output any
 	switch inv.Role {
+	case "checker":
+		return (mock.Adapter{}).Invoke(ctx, inv)
 	case "writer":
 		r.writers = append(r.writers, input)
 		post := fmt.Sprintf("post number %d", len(r.posts)+1)
@@ -186,9 +189,9 @@ func TestInconsistentReviewIsRepeatedWithinBudget(t *testing.T) {
 		status  string
 		calls   []string
 	}{
-		{"approval with a blocker", 3, []scriptedReview{approveBlocked, approve}, "APPROVED", []string{"researcher", "writer", "editor", "editor"}},
-		{"revision without a blocker", 3, []scriptedReview{reviseSuggestion, revise, approve}, "APPROVED", []string{"researcher", "writer", "editor", "editor", "writer", "editor"}},
-		{"approval with a blocker at the limit", 1, []scriptedReview{approveBlocked}, "REVIEW_LIMIT_REACHED", []string{"researcher", "writer", "editor"}},
+		{"approval with a blocker", 3, []scriptedReview{approveBlocked, approve}, "APPROVED", []string{"researcher", "writer", "checker", "editor", "editor"}},
+		{"revision without a blocker", 3, []scriptedReview{reviseSuggestion, revise, approve}, "APPROVED", []string{"researcher", "writer", "checker", "editor", "editor", "writer", "checker", "editor"}},
+		{"approval with a blocker at the limit", 1, []scriptedReview{approveBlocked}, "REVIEW_LIMIT_REACHED", []string{"researcher", "writer", "checker", "editor"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := newHistoryRuntime(t, "scripted-test", tc.reviews...)
@@ -258,7 +261,7 @@ func TestResumeAcceptsHistoryRecordedBeforeVersion5(t *testing.T) {
 	before := snapshotFiles(t, dir)
 	r := newHistoryRuntime(t, "claude", revise, approve)
 	result, err := loadEngine(t).Resume(context.Background(), r, dir, engine.ResumeRequest{Authorized: true, Instructions: "New brief.", AdditionalReviews: 2})
-	if err != nil || result.Status != "APPROVED" || result.Reviews != 9 || result.Researches != 3 || !slices.Equal(r.calls, []string{"writer", "editor", "writer", "editor"}) {
+	if err != nil || result.Status != "APPROVED" || result.Reviews != 9 || result.Researches != 3 || !slices.Equal(r.calls, []string{"writer", "checker", "editor", "writer", "checker", "editor"}) {
 		t.Fatalf("legacy continuation: %+v, calls %v, %v", result, r.calls, err)
 	}
 	assertHistoryUnchanged(t, dir, before)

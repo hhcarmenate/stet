@@ -39,28 +39,31 @@ func TestAudit(t *testing.T) {
 	results := `{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"a"},{"type":"tool_result","tool_use_id":"b"}]}}` + "\n"
 	for _, test := range []struct {
 		name       string
+		role       string
 		capability engine.Capability
 		tools      []string
 		mcp        string
 		end        string
 		wantError  bool
 	}{
-		{"offline", engine.NoTools, offline, "[]", success, false},
-		{"research", engine.WebRead, web, "[]", calls + results + success, false},
-		{"extra shell", engine.NoTools, append(slices.Clone(offline), "Bash"), "[]", success, true},
-		{"extra subagent", engine.NoTools, append(slices.Clone(offline), "Agent"), "[]", success, true},
-		{"external connector", engine.WebRead, web, `[{"name":"connector"}]`, success, true},
-		{"writer web inventory", engine.NoTools, web, "[]", calls + success, true},
-		{"writer web call", engine.NoTools, offline, "[]", calls + success, true},
-		{"research missing web access", engine.WebRead, offline, "[]", success, true},
-		{"research did not get web results", engine.WebRead, web, "[]", calls + success, true},
-		{"research received a web error", engine.WebRead, web, "[]", calls + strings.Replace(results, `"tool_use_id":"b"`, `"tool_use_id":"b","is_error":true`, 1) + success, true},
-		{"provider failure", engine.NoTools, offline, "[]", `{"type":"result","subtype":"error","is_error":true}`, true},
+		{"offline", "", engine.NoTools, offline, "[]", success, false},
+		{"research", "", engine.WebRead, web, "[]", calls + results + success, false},
+		{"extra shell", "", engine.NoTools, append(slices.Clone(offline), "Bash"), "[]", success, true},
+		{"extra subagent", "", engine.NoTools, append(slices.Clone(offline), "Agent"), "[]", success, true},
+		{"external connector", "", engine.WebRead, web, `[{"name":"connector"}]`, success, true},
+		{"writer web inventory", "", engine.NoTools, web, "[]", calls + success, true},
+		{"writer web call", "", engine.NoTools, offline, "[]", calls + success, true},
+		{"research missing web access", "", engine.WebRead, offline, "[]", success, true},
+		{"research did not get web results", "", engine.WebRead, web, "[]", calls + success, true},
+		{"research received a web error", "", engine.WebRead, web, "[]", calls + strings.Replace(results, `"tool_use_id":"b"`, `"tool_use_id":"b","is_error":true`, 1) + success, true},
+		{"checker could not open any source", "checker", engine.WebRead, web, "[]", calls + strings.Replace(results, `"tool_use_id":"b"`, `"tool_use_id":"b","is_error":true`, 1) + success, false},
+		{"checker did not try to open a source", "checker", engine.WebRead, web, "[]", success, true},
+		{"provider failure", "", engine.NoTools, offline, "[]", `{"type":"result","subtype":"error","is_error":true}`, true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			tools, _ := json.Marshal(test.tools)
 			init := `{"type":"system","subtype":"init","session_id":"one","permissionMode":"dontAsk","skills":[],"plugins":[],"mcp_servers":` + test.mcp + `,"tools":` + string(tools) + "}\n"
-			result, err := readEvents(strings.NewReader(init+test.end), "one", test.capability)
+			result, err := readEvents(strings.NewReader(init+test.end), "one", test.role, test.capability)
 			if (err != nil) != test.wantError || len(result.Trace) == 0 {
 				t.Fatalf("result %+v, err %v", result, err)
 			}

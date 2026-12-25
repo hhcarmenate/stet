@@ -11,6 +11,10 @@ import (
 // history, binds previous_draft to the latest draft and classifies feedback.
 const historyVersion = 5
 
+// checkVersion is the first workflow version that checks the cited sources
+// before each review.
+const checkVersion = 8
+
 // historyEvent is one entry of the editorial_history input. The engine derives
 // it from recorded artifacts, so replay can recompute and compare it.
 type historyEvent struct {
@@ -128,6 +132,18 @@ func (s store) historyAfter(review string, number int) ([]historyEvent, error) {
 // when the run was resumed, and no history was sent.
 func (e *Engine) recordedStage(name string, version int) (step, bool) {
 	stage, exists := e.workflow.Steps[name]
+	if version < checkVersion {
+		if name == "CHECK" {
+			return step{}, false
+		}
+		if stage.Next == "CHECK" {
+			stage.Next = "REVIEW"
+		}
+		if stage.Role == "editor" {
+			stage.Inputs = maps.Clone(stage.Inputs)
+			delete(stage.Inputs, "source_check")
+		}
+	}
 	if exists && version < 7 && stage.Role == "editor" {
 		stage.Inputs = maps.Clone(stage.Inputs)
 		delete(stage.Inputs, "topic")

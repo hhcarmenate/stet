@@ -81,7 +81,7 @@ func (s store) matchesApproval(summary Summary, draft draftSnapshot) bool {
 }
 
 // Deliver reopens the persisted run and checks what can be delivered now.
-// A changed draft goes only to the editor under the original review budget.
+// A changed draft goes to the source checker and the editor under the original review budget.
 func (e *Engine) Deliver(ctx context.Context, runtime Runtime, dir string) (Summary, error) {
 	var summary Summary
 	dir, err := filepath.Abs(dir)
@@ -200,6 +200,7 @@ func (s *store) invalidateApproval(summary *Summary, observedHash string) error 
 	summary.Status = approvalInvalidated
 	summary.Approval = nil
 	summary.Decision = nil
+	summary.Check = nil
 	if err := s.saveSummary(*summary); err != nil {
 		return err
 	}
@@ -233,7 +234,7 @@ func (e *Engine) reviewChangedDraft(ctx context.Context, runtime Runtime, files 
 	if strings.TrimSpace(run.Request.Topic) == "" {
 		return fmt.Errorf("run has no review topic")
 	}
-	values := map[string]any{"report": json.RawMessage(report), "draft": draft.data, "request": map[string]any{"topic": run.Request.Topic}}
+	values := map[string]any{"report": json.RawMessage(report), "draft": draft.data, "request": map[string]any{"topic": run.Request.Topic, "as_of": time.Now().UTC().Format(time.DateOnly)}}
 	if name := summary.Artifacts["instructions"]; name != "" {
 		var record resumeAuthorization
 		if err := files.decode(name, &record); err != nil {
@@ -246,6 +247,15 @@ func (e *Engine) reviewChangedDraft(ctx context.Context, runtime Runtime, files 
 		return err
 	}
 	values["history"] = history
+	if stage, exists := e.workflow.Steps["CHECK"]; exists {
+		check := "delivery-check-" + id
+		result, err := e.runStep(ctx, runtime, files, check, "CHECK", stage, values, summary.Artifacts, seen, "")
+		if err != nil {
+			return err
+		}
+		values["check"], summary.Check = result, result
+		summary.Artifacts["check"] = check + ".json"
+	}
 	review, err := e.runStep(ctx, runtime, files, name, "REVIEW", e.workflow.Steps["REVIEW"], values, summary.Artifacts, seen, draft.sha256)
 	if err != nil {
 		return err

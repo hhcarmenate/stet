@@ -78,7 +78,7 @@ func TestDeliverRechecksDraftEditedAfterApproval(t *testing.T) {
 			if err != nil || result.Status != tc.wantStatus {
 				t.Fatalf("delivery: %+v, %v", result, err)
 			}
-			if tc.decision == "" && len(next.calls) != 0 || tc.decision != "" && !slices.Equal(next.calls, []string{"editor"}) {
+			if tc.decision == "" && len(next.calls) != 0 || tc.decision != "" && !slices.Equal(next.calls, []string{"checker", "editor"}) {
 				t.Fatalf("delivery invoked unexpected roles: %v", next.calls)
 			}
 			persisted := readSummary(t, approved.Directory)
@@ -96,12 +96,12 @@ func TestDeliverRechecksDraftEditedAfterApproval(t *testing.T) {
 				t.Fatalf("unapproved post was delivered: %+v", result)
 			}
 			if tc.changed {
-				assertFile(t, approved.Directory, "04-review-v01.invalidation.json")
+				assertFile(t, approved.Directory, "05-review-v01.invalidation.json")
 			}
 			if hashFile(t, filepath.Join(approved.Directory, approved.Approval.Snapshot)) != digest {
 				t.Fatal("the snapshot of the version reviewed originally was changed")
 			}
-			assertFile(t, approved.Directory, "04-review-v01.approval.json")
+			assertFile(t, approved.Directory, "05-review-v01.approval.json")
 		})
 	}
 }
@@ -115,7 +115,7 @@ func TestEditBetweenReviewAndInitialDelivery(t *testing.T) {
 	out := t.TempDir()
 	base := &scripted{t: t, decisions: []string{"APPROVED", "REJECTED"}}
 	result, err := e.Run(ctx, reviewObserver{scripted: base, afterEditor: func() {
-		if len(base.calls) == 3 {
+		if len(base.calls) == 4 {
 			paths, err := filepath.Glob(filepath.Join(out, "*", "03-draft-v01.json"))
 			if err != nil || len(paths) != 1 {
 				t.Fatalf("locating draft: %v, %v", paths, err)
@@ -124,7 +124,7 @@ func TestEditBetweenReviewAndInitialDelivery(t *testing.T) {
 		}
 	}}, out, engine.Request{Topic: "test", Language: "English"})
 	if err != nil || result.Status != "REJECTED" || result.Post != "" || result.Approval != nil ||
-		!slices.Equal(base.calls, []string{"researcher", "writer", "editor", "editor"}) {
+		!slices.Equal(base.calls, []string{"researcher", "writer", "checker", "editor", "checker", "editor"}) {
 		t.Fatalf("changed draft escaped re-review: %+v, calls %v, %v", result, base.calls, err)
 	}
 }

@@ -34,6 +34,12 @@ func (r *continuationRuntime) Invoke(ctx context.Context, inv engine.Invocation)
 		r.t.Fatal(err)
 	}
 	var instructions string
+	if inv.Role == "checker" {
+		if inv.Capability != engine.WebRead || len(input) != 2 || input["draft"] == nil || input["as_of"] == nil {
+			r.t.Fatalf("checker saw more than the draft: %s", inv.Input)
+		}
+		return (mock.Adapter{}).Invoke(ctx, inv)
+	}
 	if err := json.Unmarshal(input["human_instructions"], &instructions); err != nil || instructions != r.instructions {
 		r.t.Fatalf("missing human instructions: %s", inv.Input)
 	}
@@ -68,11 +74,11 @@ func TestResumeAccumulatesLimitsAndPreservesHistory(t *testing.T) {
 	r := &continuationRuntime{t: t, instructions: "Verify the Laravel support dates.", decision: "RESEARCH_REQUIRED"}
 	first, err := e.Resume(ctx, r, initial.Directory, engine.ResumeRequest{Authorized: true, Instructions: r.instructions, AdditionalReviews: 1, ResearchFirst: true})
 	if err != nil || first.Status != "REVIEW_LIMIT_REACHED" || first.Reviews != 2 || first.Researches != 2 ||
-		!slices.Equal(r.calls, []string{"researcher", "writer", "editor"}) || first.Approval != nil {
+		!slices.Equal(r.calls, []string{"researcher", "writer", "checker", "editor"}) || first.Approval != nil {
 		t.Fatalf("first continuation: %+v, calls %v, error %v", first, r.calls, err)
 	}
 	assertHistoryUnchanged(t, initial.Directory, before)
-	for _, name := range []string{"05-resume.json", "05-summary-0001.json", "06-report-v02.json", "07-draft-v02.json", "08-review-v02.json"} {
+	for _, name := range []string{"06-resume.json", "06-summary-0001.json", "07-report-v02.json", "08-draft-v02.json", "10-review-v02.json"} {
 		assertFile(t, initial.Directory, name)
 	}
 	before = snapshotFiles(t, initial.Directory)
@@ -81,12 +87,12 @@ func TestResumeAccumulatesLimitsAndPreservesHistory(t *testing.T) {
 		Authorized: true, Instructions: secondRuntime.instructions, AdditionalReviews: 1, AdditionalResearches: 1,
 	})
 	if err != nil || second.Status != "APPROVED" || second.Reviews != 3 || second.Researches != 3 ||
-		!slices.Equal(secondRuntime.calls, []string{"researcher", "writer", "editor"}) || second.Approval == nil ||
-		second.Approval.DraftSHA256 != hashFile(t, filepath.Join(second.Directory, "11-draft-v03.json")) {
+		!slices.Equal(secondRuntime.calls, []string{"researcher", "writer", "checker", "editor"}) || second.Approval == nil ||
+		second.Approval.DraftSHA256 != hashFile(t, filepath.Join(second.Directory, "13-draft-v03.json")) {
 		t.Fatalf("second continuation: %+v, calls %v, error %v", second, secondRuntime.calls, err)
 	}
 	assertHistoryUnchanged(t, initial.Directory, before)
-	for _, name := range []string{"09-resume.json", "09-summary-0001.json", "10-report-v03.json", "12-review-v03.approval.json"} {
+	for _, name := range []string{"11-resume.json", "11-summary-0001.json", "12-report-v03.json", "15-review-v03.approval.json"} {
 		assertFile(t, initial.Directory, name)
 	}
 	before = snapshotFiles(t, initial.Directory)
@@ -104,7 +110,7 @@ func TestResumeAfterResearchLimit(t *testing.T) {
 		Authorized: true, Instructions: r.instructions, AdditionalResearches: 1,
 	})
 	if err != nil || initial.Status != "RESEARCH_LIMIT_REACHED" || result.Status != "APPROVED" ||
-		result.Reviews != 2 || result.Researches != 2 || !slices.Equal(r.calls, []string{"researcher", "writer", "editor"}) {
+		result.Reviews != 2 || result.Researches != 2 || !slices.Equal(r.calls, []string{"researcher", "writer", "checker", "editor"}) {
 		t.Fatalf("research continuation: %+v, calls %v, %v", result, r.calls, err)
 	}
 }
@@ -116,7 +122,7 @@ func TestResumeFromRevisionStartsWithWriter(t *testing.T) {
 		Authorized: true, Instructions: r.instructions, AdditionalReviews: 1,
 	})
 	if err != nil || result.Status != "APPROVED" || result.Reviews != 2 || result.Researches != 1 ||
-		!slices.Equal(r.calls, []string{"writer", "editor"}) || result.Artifacts["report"] != initial.Artifacts["report"] {
+		!slices.Equal(r.calls, []string{"writer", "checker", "editor"}) || result.Artifacts["report"] != initial.Artifacts["report"] {
 		t.Fatalf("writer continuation: %+v, calls %v, %v", result, r.calls, err)
 	}
 }
@@ -130,13 +136,13 @@ func TestResumeRejectsCorruptionAndMissingAuthorization(t *testing.T) {
 		{"missing authorization", "", nil},
 		{"changed draft", "03-draft-v01.json", func(data []byte) []byte { return bytes.ReplaceAll(data, []byte("Offline example"), []byte("corrupt")) }},
 		{"corrupt report", "02-report-v01.json", func([]byte) []byte { return []byte("{") }},
-		{"corrupt feedback", "04-review-v01.json", func(data []byte) []byte {
+		{"corrupt feedback", "05-review-v01.json", func(data []byte) []byte {
 			return bytes.ReplaceAll(data, []byte("specific example"), []byte("fabricated feedback"))
 		}},
 		{"forged counters", "summary.json", func(data []byte) []byte {
 			return bytes.ReplaceAll(data, []byte(`"reviews": 1`), []byte(`"reviews": 0`))
 		}},
-		{"forged transition", "04-transition.json", func(data []byte) []byte {
+		{"forged transition", "05-transition.json", func(data []byte) []byte {
 			return bytes.ReplaceAll(data, []byte("REVIEW_LIMIT_REACHED"), []byte("APPROVED"))
 		}},
 	} {

@@ -1,5 +1,5 @@
 {
-  "version": 7,
+  "version": 8,
   "start": "START",
   "max_reviews": 3,
   "max_researches": 2,
@@ -11,9 +11,13 @@
       "optional_inputs": {"previous_report": "report", "feedback": "review.feedback", "human_instructions": "instructions"}
     },
     "WRITE": {
-      "role": "writer", "save": "draft", "next": "REVIEW",
+      "role": "writer", "save": "draft", "next": "CHECK",
       "inputs": {"topic": "request.topic", "report": "report", "style_guide": "style"},
       "optional_inputs": {"feedback": "review.feedback", "human_instructions": "instructions", "previous_draft": "draft", "editorial_history": "history"}
+    },
+    "CHECK": {
+      "role": "checker", "save": "check", "next": "REVIEW",
+      "inputs": {"draft": "draft", "as_of": "request.as_of"}
     },
     "REVIEW": {
       "role": "editor", "save": "review", "branch_on": "decision", "count_review": true,
@@ -24,7 +28,7 @@
         {"when": ["REVISION_REQUIRED", "RESEARCH_REQUIRED"], "counter": "reviews", "next": "REVIEW_LIMIT_REACHED"},
         {"when": ["RESEARCH_REQUIRED"], "counter": "researches", "next": "RESEARCH_LIMIT_REACHED"}
       ],
-      "inputs": {"topic": "request.topic", "report": "report", "draft": "draft"},
+      "inputs": {"topic": "request.topic", "report": "report", "draft": "draft", "source_check": "check"},
       "optional_inputs": {"human_instructions": "instructions", "editorial_history": "history"}
     }
   },

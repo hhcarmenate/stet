@@ -55,7 +55,7 @@ func TestV7MaterialIssuesCannotBeApprovedAsSuggestions(t *testing.T) {
 			result, err := e.Run(context.Background(), v7Reviewer{scripted: base, issue: issue}, t.TempDir(),
 				engine.Request{Topic: "Working developer topic", Language: "English", MaxReviews: 2})
 			if err != nil || result.Status != "REVIEW_LIMIT_REACHED" || result.Post != "" || result.Approval != nil ||
-				!slices.Equal(base.calls, []string{"researcher", "writer", "editor", "editor"}) {
+				!slices.Equal(base.calls, []string{"researcher", "writer", "checker", "editor", "editor"}) {
 				t.Fatalf("material issue escaped review: %+v, %v; %v", result, err, base.calls)
 			}
 		})

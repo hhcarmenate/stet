@@ -46,6 +46,29 @@ func (a Adapter) Invoke(ctx context.Context, request engine.Invocation) (engine.
 			"revision_notes":[],
 			"opinions_to_confirm":["I value auditability."]
 		}`)
+	case "checker":
+		var input struct {
+			Draft struct {
+				Claims []struct {
+					Claim string   `json:"claim"`
+					URLs  []string `json:"urls"`
+				} `json:"claim_sources"`
+			} `json:"draft"`
+		}
+		if err := json.Unmarshal(request.Input, &input); err != nil {
+			return engine.Result{}, err
+		}
+		checks := []map[string]string{}
+		for _, entry := range input.Draft.Claims {
+			for _, url := range entry.URLs {
+				checks = append(checks, map[string]string{"claim": entry.Claim, "url": url, "verdict": "SUPPORTED", "source_says": "Synthetic check. No page was opened."})
+			}
+		}
+		var err error
+		output, err = json.Marshal(map[string]any{"checks": checks, "uncited_claims": []string{}})
+		if err != nil {
+			return engine.Result{}, err
+		}
 	case "editor":
 		output = json.RawMessage(`{
 			"decision":"APPROVED",

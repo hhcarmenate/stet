@@ -12,14 +12,16 @@ Give Stet a technical topic and it returns a LinkedIn draft with its sources and
 flowchart LR
   T[Topic] --> R[Researcher]
   R -->|report with sources| W[Writer]
-  W -->|draft| E[Editor]
+  W -->|draft| C[Source checker]
+  C -->|what each source says| E[Editor]
   E -->|revision required| W
   E -->|research required| R
   E -->|approved| H[You confirm]
 ```
 
-- **Separate sessions.** Every step opens a new Claude Code session, so the editor never shares context with the writer.
-- **Least privilege.** Only the researcher can use web search and fetch. The writer and editor have no tools. Stet checks the tools each session reports and cancels it if something else appears.
+- **Separate sessions.** Every step opens a new session, so the editor never shares context with the writer.
+- **Sources opened twice.** A checker that never sees the research opens every page the draft cites and tells the editor whether it supports the claim.
+- **Least privilege.** Only the researcher and the source checker can use web search and fetch. The writer and editor have no tools. Stet checks the tools each session reports and cancels it if something else appears.
 - **Approval tied to the text.** An approval records the SHA-256 of the draft. If the file changes, it goes back to the editor.
 - **Limits.** By default a run gets three reviews and two research sessions, then stops and tells you what is still open.
 - **A person decides.** Stet lists the personal opinions and experiences in the draft for you to check, and keeps the post as pending until you confirm it.
@@ -85,7 +87,7 @@ Each run keeps its reports, drafts, reviews, decisions and session traces in its
 
 ## What it can't promise
 
-Stet checks that the researcher really used the web tools, and an independent editor compares the draft with the research report. The editor works offline and does not open the sources again, so a wrong source can still get through. Read the draft and its sources before you post.
+Stet checks that the researcher really used the web tools, and that the source checker returned a verdict for every page the draft cites. Both are still language models: they can misread a page, and some pages can't be opened, in which case the verdict is `UNREACHABLE`. A source can also be wrong itself. Look at `source_check` in the result and read the draft and its sources before you post.
 
 ## Development
 

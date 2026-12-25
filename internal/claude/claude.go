@@ -120,7 +120,7 @@ func (a *Adapter) Invoke(ctx context.Context, request engine.Invocation) (engine
 	if err := cmd.Start(); err != nil {
 		return engine.Result{}, err
 	}
-	result, auditErr := readEvents(stdout, request.ID, request.Capability)
+	result, auditErr := readEvents(stdout, request.ID, request.Role, request.Capability)
 	if auditErr != nil && !errors.Is(auditErr, errIncomplete) {
 		cancel()
 	}

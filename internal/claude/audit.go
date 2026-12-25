@@ -54,14 +54,14 @@ func allowedTool(name string, capability engine.Capability) bool {
 	return name == "StructuredOutput" || (capability == engine.WebRead && slices.Contains(webTools, name))
 }
 
-func readEvents(input io.Reader, sessionID string, capability engine.Capability) (result engine.Result, err error) {
+func readEvents(input io.Reader, sessionID, role string, capability engine.Capability) (result engine.Result, err error) {
 	var trace bytes.Buffer
 	defer func() { result.Trace = trace.Bytes() }()
 	scanner := bufio.NewScanner(input)
 	scanner.Buffer(make([]byte, 64<<10), traceLimit)
 	initialized, completed := false, false
 	calls := map[string]string{}
-	succeeded := map[string]bool{}
+	succeeded, answered := map[string]bool{}, map[string]bool{}
 	for scanner.Scan() {
 		line := scanner.Bytes()
 		if trace.Len()+len(line)+1 > traceLimit {
@@ -120,8 +120,9 @@ func readEvents(input io.Reader, sessionID string, capability engine.Capability)
 		}
 		if item.Type == "user" {
 			for _, block := range item.Message.Content {
-				if tool := calls[block.ToolUseID]; tool != "" && block.Type == "tool_result" && !block.Error {
-					succeeded[tool] = true
+				if tool := calls[block.ToolUseID]; tool != "" && block.Type == "tool_result" {
+					answered[tool] = true
+					succeeded[tool] = succeeded[tool] || !block.Error
 				}
 			}
 		}
@@ -142,7 +143,12 @@ func readEvents(input io.Reader, sessionID string, capability engine.Capability)
 	if !initialized || !completed {
 		return result, errIncomplete
 	}
-	if capability == engine.WebRead {
+	if role == "checker" {
+		// The checker may find every source unreachable, but it has to try.
+		if !answered["WebFetch"] {
+			return result, fmt.Errorf("source check never tried to open a page")
+		}
+	} else if capability == engine.WebRead {
 		for _, tool := range webTools {
 			if !succeeded[tool] {
 				return result, fmt.Errorf("research session recorded no successful %s result", tool)

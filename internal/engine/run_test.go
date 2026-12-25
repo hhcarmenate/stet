@@ -33,7 +33,7 @@ func (s *scripted) Check(_ context.Context, capability engine.Capability) error 
 	if s.fail == "permission" && capability == engine.NoTools {
 		return errors.New("runtime cannot enforce no-tool mode")
 	}
-	if s.fail == "research permission" && capability == engine.WebRead && s.researches == 1 {
+	if s.fail == "research permission" && capability == engine.WebRead && len(s.calls) > 0 && s.calls[len(s.calls)-1] == "editor" {
 		return errors.New("runtime cannot enforce research tool mode")
 	}
 	return nil
@@ -42,7 +42,7 @@ func (s *scripted) Check(_ context.Context, capability engine.Capability) error 
 func (s *scripted) Invoke(ctx context.Context, inv engine.Invocation) (engine.Result, error) {
 	s.calls = append(s.calls, inv.Role)
 	expected := engine.NoTools
-	if inv.Role == "researcher" {
+	if inv.Role == "researcher" || inv.Role == "checker" {
 		expected = engine.WebRead
 	}
 	if inv.Capability != expected || s.checks[len(s.checks)-1] != expected {
@@ -91,8 +91,10 @@ func (s *scripted) Invoke(ctx context.Context, inv engine.Invocation) (engine.Re
 		if s.fail == "schema" {
 			result.Output = []byte(`{"unexpected":true}`)
 		}
+	case "checker":
+		fields = []string{"draft", "as_of"}
 	case "editor":
-		fields = []string{"topic", "report", "draft"}
+		fields = []string{"topic", "report", "draft", "source_check"}
 		if input["editorial_history"] != nil {
 			fields = append(fields, "editorial_history")
 		}
@@ -149,25 +151,25 @@ func TestResearchLoop(t *testing.T) {
 			if err != nil || result.Status != tc.wantStatus || result.Reviews != len(tc.decisions) || result.Researches != tc.wantResearches {
 				t.Fatalf("unexpected result %+v, error %v", result, err)
 			}
-			wantCalls := []string{"researcher", "writer", "editor"}
+			wantCalls := []string{"researcher", "writer", "checker", "editor"}
 			if tc.wantResearches == 2 {
 				wantCalls = append(wantCalls, wantCalls...)
-				for _, name := range []string{"05-report-v02.json", "06-draft-v02.json", "07-review-v02.json"} {
+				for _, name := range []string{"06-report-v02.json", "07-draft-v02.json", "09-review-v02.json"} {
 					assertFile(t, result.Directory, name)
 				}
 				if len(result.Sources) != 1 || result.Sources[0].URL != "https://example.invalid/follow-up" {
 					t.Fatalf("summary includes stale sources: %+v", result.Sources)
 				}
-				data, err := os.ReadFile(filepath.Join(result.Directory, "05-report-v02.attempt.json"))
+				data, err := os.ReadFile(filepath.Join(result.Directory, "06-report-v02.attempt.json"))
 				if err != nil || !strings.Contains(string(data), `"previous_report": "02-report-v01.json"`) ||
-					!strings.Contains(string(data), `"feedback": "04-review-v01.json"`) {
+					!strings.Contains(string(data), `"feedback": "05-review-v01.json"`) {
 					t.Fatalf("missing input lineage: %v, %s", err, data)
 				}
 			}
 			if !slices.Equal(s.calls, wantCalls) || (result.Post != "") != (tc.wantStatus == "APPROVED") {
 				t.Fatalf("calls %v, result %+v", s.calls, result)
 			}
-			for _, name := range []string{"02-report-v01.json", "03-draft-v01.json", "04-review-v01.json"} {
+			for _, name := range []string{"02-report-v01.json", "03-draft-v01.json", "04-check-v01.json", "05-review-v01.json"} {
 				assertFile(t, result.Directory, name)
 			}
 		})
@@ -182,10 +184,10 @@ func TestResearchRetryFailsClosed(t *testing.T) {
 	s := &scripted{t: t, fail: "research permission", decisions: []string{"RESEARCH_REQUIRED"}}
 	result, err := e.Run(context.Background(), s, t.TempDir(), engine.Request{Topic: "test", Language: "English"})
 	if err == nil || !strings.Contains(err.Error(), "permission preflight") || result.Status != "FAILED" ||
-		result.Researches != 1 || !slices.Equal(s.calls, []string{"researcher", "writer", "editor"}) {
+		result.Researches != 1 || !slices.Equal(s.calls, []string{"researcher", "writer", "checker", "editor"}) {
 		t.Fatalf("retry did not fail closed: %+v, calls %v, err %v", result, s.calls, err)
 	}
-	for _, name := range []string{"02-report-v01.json", "03-draft-v01.json", "04-review-v01.json", "05-report-v02.result.json"} {
+	for _, name := range []string{"02-report-v01.json", "03-draft-v01.json", "05-review-v01.json", "06-report-v02.result.json"} {
 		assertFile(t, result.Directory, name)
 	}
 }
@@ -212,7 +214,7 @@ func TestEditorialPaths(t *testing.T) {
 			s := &scripted{t: t, decisions: tc.decisions}
 			req := engine.Request{Topic: "AI-assisted software development", Language: "English", MaxReviews: tc.limit}
 			result, err := e.Run(context.Background(), s, t.TempDir(), req)
-			if err != nil || result.Status != tc.want || result.Reviews != len(tc.decisions) || len(s.calls) != 1+2*len(tc.decisions) {
+			if err != nil || result.Status != tc.want || result.Reviews != len(tc.decisions) || len(s.calls) != 1+3*len(tc.decisions) {
 				t.Fatalf("unexpected result %+v, calls %v, error %v", result, s.calls, err)
 			}
 			if (result.Post != "") != (tc.want == "APPROVED") || len(result.Sources) == 0 || len(result.Decision) == 0 {
@@ -222,8 +224,8 @@ func TestEditorialPaths(t *testing.T) {
 				t.Fatal("returned original draft instead of approved revision")
 			}
 			for i := range tc.decisions {
-				assertFile(t, result.Directory, fmt.Sprintf("%02d-draft-v%02d.json", 3+i*2, i+1))
-				assertFile(t, result.Directory, fmt.Sprintf("%02d-review-v%02d.json", 4+i*2, i+1))
+				assertFile(t, result.Directory, fmt.Sprintf("%02d-draft-v%02d.json", 3+i*3, i+1))
+				assertFile(t, result.Directory, fmt.Sprintf("%02d-review-v%02d.json", 5+i*3, i+1))
 			}
 			assertFile(t, result.Directory, "summary.json")
 		})
@@ -239,7 +241,7 @@ func TestFailurePreservesArtifacts(t *testing.T) {
 		name, message, preserved string
 		wantCalls                []string
 	}{
-		{"provider", "provider offline", "04-review-v01.trace.jsonl", []string{"researcher", "writer", "editor"}},
+		{"provider", "provider offline", "05-review-v01.trace.jsonl", []string{"researcher", "writer", "checker", "editor"}},
 		{"schema", "output contract", "03-draft-v01.output.raw", []string{"researcher", "writer"}},
 		{"permission", "permission preflight", "03-draft-v01.result.json", []string{"researcher"}},
 		{"session", "fresh session ID", "03-draft-v01.result.json", []string{"researcher", "writer"}},

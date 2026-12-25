@@ -4,6 +4,7 @@
     "topic": {"type": "string", "minLength": 1},
     "report": {"$ref": "report-recorded.json"},
     "draft": {"$ref": "draft-recorded.json"},
+    "source_check": {"$ref": "check.json"},
     "editorial_history": {"$ref": "history.json"},
     "human_instructions": {"type": "string", "minLength": 1}
   }
