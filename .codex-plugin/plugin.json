@@ -1,6 +1,6 @@
 {
   "name": "stet",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An editorial team of AI agents that won't let a post through until its sources hold up.",
   "author": {"name": "Henry Carmenate", "url": "https://github.com/hhcarmenate"},
   "homepage": "https://github.com/hhcarmenate/stet",
