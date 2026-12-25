@@ -1,7 +1,7 @@
 {
   "type": "object", "additionalProperties": false, "required": ["post", "language", "claim_sources", "revision_notes", "opinions_to_confirm"],
   "properties": {
-    "post": {"type": "string", "minLength": 1, "maxLength": 3000},
+    "post": {"type": "string", "minLength": 1, "maxLength": 14000},
     "language": {"type": "string", "minLength": 1},
     "opinions_to_confirm": {"type": "array", "items": {"type": "string", "minLength": 1}},
     "experiences_to_confirm": {"type": "array", "items": {"type": "string", "minLength": 1}},

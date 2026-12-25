@@ -2,6 +2,7 @@ package engine
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -117,7 +118,7 @@ func (e *Engine) Resume(ctx context.Context, runtime Runtime, dir string, reques
 	if err := files.json(name, record); err != nil {
 		return Summary{}, err
 	}
-	values := newInputs(e.style, h.req, now)
+	values := newInputs(e.styles[cmp.Or(h.req.Format, DefaultFormat)], h.req, now)
 	h.recordInstructions(name, record)
 	maps.Copy(values, h.values)
 	summary.Directory = dir
@@ -185,6 +186,9 @@ func (e *Engine) replay(files store, expected Summary, runtime string) (runHisto
 	if err := files.decode("run.json", &run); err != nil {
 		return runHistory{}, err
 	}
+	if _, err := findFormat(run.Request.Format); err != nil {
+		return runHistory{}, err
+	}
 	if run.RunID != filepath.Base(files.dir) || expected.RunID != run.RunID ||
 		run.Runtime != runtime || expected.Runtime != runtime || run.StartedAt.IsZero() || run.Status != "RUNNING" ||
 		run.WorkflowVersion < 2 || run.WorkflowVersion > e.workflow.Version ||
@@ -208,6 +212,13 @@ func (e *Engine) replay(files store, expected Summary, runtime string) (runHisto
 	}
 	h := runHistory{req: run.Request, last: last, version: run.WorkflowVersion, versions: map[string]int{}, values: map[string]any{}, sessions: map[string]bool{},
 		summary: Summary{Stage: e.workflow.Start, Status: "RUNNING", Artifacts: map[string]string{}}}
+	if source := run.Request.Source; source != nil {
+		report, err := e.loadSourceReport(files, *source)
+		if err != nil {
+			return runHistory{}, err
+		}
+		h.values["report"], h.summary.Artifacts["report"] = report, sourceReport
+	}
 	for seq := 1; seq <= last; seq++ {
 		if resumable(h.summary.Status) {
 			name := fmt.Sprintf("%02d-resume.json", seq)
@@ -254,6 +265,7 @@ func (e *Engine) replayStage(files store, h *runHistory, seq int) error {
 	if !exists || event.From != h.summary.Stage || event.At.IsZero() {
 		return fmt.Errorf("unexpected transition from %s", event.From)
 	}
+	stage = skipResearch(stage, h.req)
 	choice, problem := "", ""
 	if stage.Role != "" {
 		h.versions[stage.Save]++

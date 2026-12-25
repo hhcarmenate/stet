@@ -14,6 +14,10 @@ import (
 )
 
 type Request struct {
+	Format string  `json:"format,omitempty"`
+	Source *Source `json:"source,omitempty"`
+	From   string  `json:"-"` // directory of an approved run whose report is reused
+
 	Topic         string `json:"topic"`
 	Language      string `json:"language"`
 	Author        string `json:"author,omitempty"`
@@ -67,6 +71,18 @@ type attempt struct {
 }
 
 func (e *Engine) Run(ctx context.Context, runtime Runtime, outputDir string, req Request) (summary Summary, err error) {
+	if req.Format == "" {
+		req.Format = DefaultFormat
+	}
+	if _, err := findFormat(req.Format); err != nil {
+		return summary, err
+	}
+	var report json.RawMessage
+	if req.From != "" {
+		if report, err = e.importReport(&req, runtime.Name()); err != nil {
+			return summary, err
+		}
+	}
 	if req.MaxReviews == 0 {
 		req.MaxReviews = e.workflow.MaxReviews
 	}
@@ -98,7 +114,20 @@ func (e *Engine) Run(ctx context.Context, runtime Runtime, outputDir string, req
 	if err = files.json("run.json", map[string]any{"run_id": summary.RunID, "started_at": started, "runtime": runtime.Name(), "status": summary.Status, "workflow_version": e.workflow.Version, "request": req}); err != nil {
 		return summary, err
 	}
-	return e.execute(ctx, runtime, &files, req, summary, 1, map[string]int{}, newInputs(e.style, req, started), map[string]bool{})
+	values := newInputs(e.styles[req.Format], req, started)
+	if report != nil {
+		if err = files.write(sourceReport, report); err != nil {
+			return summary, err
+		}
+		if values["report"], err = e.loadSourceReport(files, *req.Source); err != nil {
+			return summary, err
+		}
+		summary.Artifacts["report"] = sourceReport
+		if summary.Sources, err = reportSources(report); err != nil {
+			return summary, err
+		}
+	}
+	return e.execute(ctx, runtime, &files, req, summary, 1, map[string]int{}, values, map[string]bool{})
 }
 
 // DefaultAuthor describes the byline when the caller does not give one.
@@ -110,6 +139,7 @@ func newInputs(style string, req Request, asOf time.Time) map[string]any {
 		author = DefaultAuthor
 	}
 	return map[string]any{
+		"format":  req.Format, // selects limits and prompt wording; not an agent input
 		"request": map[string]any{"topic": req.Topic, "as_of": asOf.Format(time.DateOnly)},
 		"style":   strings.NewReplacer("{{language}}", req.Language, "{{author}}", author).Replace(style),
 	}
@@ -134,7 +164,7 @@ func (e *Engine) execute(ctx context.Context, runtime Runtime, files *store, req
 		if err = ctx.Err(); err != nil {
 			return summary, err
 		}
-		stage := e.workflow.Steps[summary.Stage]
+		stage := skipResearch(e.workflow.Steps[summary.Stage], req)
 		next := stage.Next
 		if stage.Role != "" {
 			versions[stage.Save]++
@@ -158,15 +188,8 @@ func (e *Engine) execute(ctx context.Context, runtime Runtime, files *store, req
 			values[stage.Save] = object
 			summary.Artifacts[stage.Save] = name + ".json"
 			if stage.Save == "report" {
-				var report struct{ Findings []source }
-				if err := json.Unmarshal(result, &report); err != nil {
+				if summary.Sources, err = reportSources(result); err != nil {
 					return summary, err
-				}
-				summary.Sources = nil
-				for _, finding := range report.Findings {
-					if !slices.Contains(summary.Sources, finding) {
-						summary.Sources = append(summary.Sources, finding)
-					}
 				}
 			}
 			if stage.CountResearch {
@@ -235,6 +258,10 @@ func nextStage(name string, stage step, choice, problem string, summary Summary,
 
 func (e *Engine) runStep(ctx context.Context, runtime Runtime, files store, name, stageName string, stage step, values map[string]any, artifacts map[string]string, seen map[string]bool, draftSHA256 string) (output json.RawMessage, err error) {
 	spec := e.roles[stage.Role]
+	kind, err := findFormat(values["format"])
+	if err != nil {
+		return nil, err
+	}
 	id, err := sessionID()
 	if err != nil {
 		return nil, err
@@ -262,7 +289,7 @@ func (e *Engine) runStep(ctx context.Context, runtime Runtime, files store, name
 	if err := runtime.Check(ctx, spec.Capability); err != nil {
 		return nil, fmt.Errorf("permission preflight: %w", err)
 	}
-	result, err = runtime.Invoke(ctx, Invocation{id, stage.Role, spec.prompt, spec.Capability, payload, spec.outputSchema})
+	result, err = runtime.Invoke(ctx, Invocation{id, stage.Role, kind.prompt(spec.prompt), spec.Capability, payload, spec.outputSchema})
 	for suffix, data := range map[string][]byte{".trace.jsonl": result.Trace, ".stderr.txt": result.Stderr, ".output.raw": result.Output} {
 		if len(data) > 0 {
 			err = errors.Join(err, files.write(name+suffix, data))
@@ -283,9 +310,8 @@ func (e *Engine) runStep(ctx context.Context, runtime Runtime, files store, name
 		if err := json.Unmarshal(result.Output, &draft); err != nil {
 			return nil, err
 		}
-		const maxDraftWords = 240
-		if words := len(strings.Fields(draft.Post)); words > maxDraftWords {
-			return nil, fmt.Errorf("writer draft has %d words; the maximum is %d", words, maxDraftWords)
+		if err := kind.check(draft.Post); err != nil {
+			return nil, err
 		}
 	}
 	return result.Output, files.json(name+".json", result.Output)

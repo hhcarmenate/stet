@@ -83,6 +83,23 @@ Each run keeps its reports, drafts, reviews, decisions and session traces in its
 | `APPROVAL_INVALIDATED` | The draft changed after approval |
 | `FAILED` | Something broke. The exit code is not zero and the files are kept |
 
+## One research, several texts
+
+Once a run is approved, you can reuse its research:
+
+```text
+stet --from <run-directory> --format article
+stet --from <run-directory> --language Spanish
+stet --format article -- "Database migrations"
+```
+
+| `--format` | Result | Length |
+| --- | --- | --- |
+| `post` (default) | LinkedIn post | 160 to 210 words, 240 at most |
+| `article` | Markdown article for your own website, with linked sources | 700 to 1,000 words, 1,300 at most |
+
+`--from` starts a new run with a copy of the approved report. Another language is written from that evidence, not translated from the post. The new text gets its own review and its own approval, and the editor can still ask for more research.
+
 ## What it can't promise
 
 Stet checks that the researcher really used the web tools, and an independent editor compares the draft with the research report. The editor works offline and does not open the sources again, so a wrong source can still get through. Read the draft and its sources before you post.
