@@ -52,7 +52,7 @@ type role struct {
 type Engine struct {
 	workflow workflow
 	roles    map[string]role
-	style    string
+	styles   map[string]string // by format
 	// Agent outputs recorded by any workflow version.
 	recorded map[string]*contract.Schema
 }
@@ -70,11 +70,14 @@ func Load(files fs.FS) (*Engine, error) {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 	}
-	style, err := fs.ReadFile(files, "prompts/style.md")
-	if err != nil {
-		return nil, err
+	engine.styles = map[string]string{}
+	for name, kind := range formats {
+		style, err := fs.ReadFile(files, kind.style)
+		if err != nil {
+			return nil, err
+		}
+		engine.styles[name] = string(style)
 	}
-	engine.style = string(style)
 	for name, spec := range engine.roles {
 		expected := NoTools
 		if name == "researcher" || name == "scout" {

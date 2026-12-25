@@ -242,6 +242,7 @@ func (e *Engine) reviewChangedDraft(ctx context.Context, runtime Runtime, files 
 		}
 		values["instructions"] = record.Instructions
 	}
+	values["format"] = run.Request.Format
 	history, err := files.historyAfter(summary.Artifacts["review"], summary.Reviews)
 	if err != nil {
 		return err

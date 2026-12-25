@@ -38,6 +38,7 @@ func run(ctx context.Context, args []string) error {
 		fmt.Fprintln(flags.Output(), "Usage: stet [options] -- <topic>")
 		fmt.Fprintln(flags.Output(), "       stet [options] --suggest [-- <area>]")
 		fmt.Fprintln(flags.Output(), "       stet [options] --deliver <run-directory>")
+		fmt.Fprintln(flags.Output(), "       stet [options] --from <run-directory> [--format article] [--language Spanish]")
 		fmt.Fprintln(flags.Output(), "       stet --confirm <run-directory> --draft-sha256 <sha256>")
 		fmt.Fprintln(flags.Output(), "       stet --resume <run-directory> --authorize-resume --instructions <brief> [additional budget options]")
 		flags.PrintDefaults()
@@ -47,6 +48,8 @@ func run(ctx context.Context, args []string) error {
 	model := flags.String("model", "", "optional Claude Code model override")
 	timeout := flags.Duration("timeout", 5*time.Minute, "timeout per Claude session")
 	language := flags.String("language", "English", "language of the LinkedIn post")
+	formatName := flags.String("format", engine.DefaultFormat, "what to write: post or article")
+	fromDir := flags.String("from", "", "reuse the research of an approved run to write another format or language")
 	maxReviews := flags.Int("max-reviews", 0, "maximum number of reviews (0 uses workflow default)")
 	maxResearches := flags.Int("max-researches", 0, "maximum number of research sessions, including the first (0 uses workflow default)")
 	author := flags.String("author", os.Getenv("STET_AUTHOR"), "who signs the post, for example \"Ada Lovelace, a backend developer\" (default $STET_AUTHOR)")
@@ -76,6 +79,9 @@ func run(ctx context.Context, args []string) error {
 		return nil
 	}
 	topic := strings.Join(flags.Args(), " ")
+	if *fromDir != "" && (flags.NArg() != 0 || *topicFile != "" || *confirmDir != "" || *deliveryDir != "" || *resumeDir != "") {
+		return fmt.Errorf("--from takes its topic from the run and starts a new one")
+	}
 	if *confirmDir != "" {
 		if *suggest || flags.NArg() != 0 || *topicFile != "" || *deliveryDir != "" || *resumeDir != "" ||
 			*authorized || *instructions != "" || *additionalReviews != 0 || *additionalResearches != 0 || *researchFirst {
@@ -164,6 +170,7 @@ func run(ctx context.Context, args []string) error {
 	} else if *deliveryDir != "" {
 		summary, err = workflow.Deliver(ctx, runtime, *deliveryDir)
 	} else {
+		request.Format, request.From = *formatName, *fromDir
 		directory := *outputDir
 		if directory == "" {
 			if directory, err = defaultOutputDir(); err != nil {
