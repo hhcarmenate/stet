@@ -23,6 +23,7 @@ stet -- 'AI-assisted software development'
 - A run usually takes 2 to 11 minutes. Start it in the background, or with a timeout of at least 15 minutes, and wait for it to finish. Do not start a second run because the first is quiet.
 - Stet starts Claude Code, uses the network and writes to `~/.stet/runs`. If your sandbox blocks any of these, ask the user for permission instead of working around it.
 - Language: the post is in English by default, whatever language the user or the topic is in. Pass `--language` only when the user explicitly asks for the post in another language, for example "en español" means `--language Spanish`. Talking to you in Spanish is not such a request.
+- Voice: Stet reads the author's samples and approved experiences from `~/.stet/voice.md` when it exists. If the user wants posts that sound like them, help them write that file with their own text and experiences they confirm. Never invent an entry. `--voice none` leaves it out.
 - Other options: `--author "Name, role"` for the byline, and `--runtime mock` for an offline demonstration with synthetic data.
 
 ## Report the result

@@ -92,12 +92,17 @@ func (s store) humanReview(summary Summary, draft draftSnapshot, post string) (*
 		var listed struct {
 			Opinions    []string `json:"opinions_to_confirm"`
 			Experiences []string `json:"experiences_to_confirm"`
+
+			Used []experienceSource `json:"experience_sources"`
 		}
 		if err := json.Unmarshal(data, &listed); err != nil {
 			return nil, err
 		}
 		human.Opinions = appendExcerpts(human.Opinions, listed.Opinions, post)
 		human.Experiences = appendExcerpts(human.Experiences, listed.Experiences, post)
+		for _, source := range listed.Used {
+			human.Experiences = appendExcerpts(human.Experiences, []string{source.Excerpt}, post)
+		}
 	}
 	name := confirmationFile(summary.Approval.Review)
 	var confirmation humanConfirmation

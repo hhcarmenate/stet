@@ -71,9 +71,30 @@ A run usually takes 2 to 11 minutes. `stet --help` lists every option.
 | Variable | Purpose |
 | --- | --- |
 | `STET_AUTHOR` | Default byline, so you don't have to pass `--author` |
+| `STET_VOICE` | Path to your voice file (default `voice.md` in `STET_HOME`) |
 | `STET_HOME` | Where runs are stored, in a `runs` folder (default `~/.stet`) |
 
 Each run keeps its reports, drafts, reviews, decisions and session traces in its own directory. Those files contain your topics and drafts.
+
+## Make it sound like you
+
+By default the writer knows nothing about you, so posts are correct but impersonal. Give Stet a voice file, by default `~/.stet/voice.md`:
+
+```markdown
+# Voice
+
+Paste two or three things you wrote yourself. Stet copies the way you write, not the facts.
+
+# Experiences
+
+- I replaced a nightly batch job with a queue and a worker.
+- I removed a cache that hid a slow query, then fixed the query.
+```
+
+- The writer may use an experience from the list when it helps the example, and has to say which one. Stet stops the run if the draft credits you with one that isn't there.
+- Every experience used appears in `experiences_to_confirm`, so you check it before posting.
+- Only the writer receives the file. The other roles see just the experiences used in the draft. A copy stays in the run directory.
+- Use `--voice <file>` for another file, or `--voice none` to leave it out.
 
 ## Statuses
 
