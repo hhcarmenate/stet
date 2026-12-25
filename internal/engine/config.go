@@ -80,6 +80,9 @@ func Load(files fs.FS) (*Engine, error) {
 		if name == "researcher" {
 			expected = WebRead
 		}
+		if name == "checker" {
+			expected = WebRead
+		}
 		if spec.Capability != expected {
 			return nil, fmt.Errorf("invalid capability for role %s", name)
 		}

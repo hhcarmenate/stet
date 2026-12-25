@@ -32,6 +32,7 @@ type Summary struct {
 	Artifacts  map[string]string `json:"latest_artifacts"`
 	Post       string            `json:"post,omitempty"`
 	Sources    []source          `json:"sources,omitempty"`
+	Check      json.RawMessage   `json:"source_check,omitempty"`
 	Decision   json.RawMessage   `json:"editorial_decision,omitempty"`
 	Approval   *Approval         `json:"approval,omitempty"`
 	Error      string            `json:"error,omitempty"`
@@ -169,6 +170,9 @@ func (e *Engine) execute(ctx context.Context, runtime Runtime, files *store, req
 					}
 				}
 			}
+			if stage.Role == "checker" {
+				summary.Check = result
+			}
 			if stage.CountResearch {
 				summary.Researches++
 			}
@@ -288,7 +292,37 @@ func (e *Engine) runStep(ctx context.Context, runtime Runtime, files store, name
 			return nil, fmt.Errorf("writer draft has %d words; the maximum is %d", words, maxDraftWords)
 		}
 	}
+	if stage.Role == "checker" {
+		if err := coversSources(payload, result.Output); err != nil {
+			return nil, err
+		}
+	}
 	return result.Output, files.json(name+".json", result.Output)
+}
+
+// coversSources rejects a check that skipped one of the draft's sources.
+func coversSources(input, output json.RawMessage) error {
+	var draft struct {
+		Draft struct {
+			Claims []struct{ URLs []string } `json:"claim_sources"`
+		}
+	}
+	var report struct{ Checks []struct{ URL string } }
+	if err := errors.Join(json.Unmarshal(input, &draft), json.Unmarshal(output, &report)); err != nil {
+		return err
+	}
+	checked := map[string]bool{}
+	for _, item := range report.Checks {
+		checked[item.URL] = true
+	}
+	for _, claim := range draft.Draft.Claims {
+		for _, url := range claim.URLs {
+			if !checked[url] {
+				return fmt.Errorf("the source check skipped %s", url)
+			}
+		}
+	}
+	return nil
 }
 
 func bind(stage step, values map[string]any, artifacts map[string]string) (map[string]any, map[string]string) {
