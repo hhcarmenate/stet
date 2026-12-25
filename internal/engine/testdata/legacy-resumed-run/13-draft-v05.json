@@ -1,0 +1,48 @@
+{
+  "post": "Synthetic post 5.",
+  "language": "English",
+  "claim_sources": [
+    {
+      "claim": "Synthetic claim 36.",
+      "urls": [
+        "https://example.invalid/source-1"
+      ]
+    },
+    {
+      "claim": "Synthetic claim 37.",
+      "urls": [
+        "https://example.invalid/source-1"
+      ]
+    },
+    {
+      "claim": "Synthetic claim 20.",
+      "urls": [
+        "https://example.invalid/source-1"
+      ]
+    },
+    {
+      "claim": "Synthetic claim 21.",
+      "urls": [
+        "https://example.invalid/source-3"
+      ]
+    },
+    {
+      "claim": "Synthetic claim 38.",
+      "urls": [
+        "https://example.invalid/source-7"
+      ]
+    },
+    {
+      "claim": "Synthetic claim 39.",
+      "urls": [
+        "https://example.invalid/source-2"
+      ]
+    },
+    {
+      "claim": "Synthetic claim 40.",
+      "urls": [
+        "https://example.invalid/source-2"
+      ]
+    }
+  ]
+}

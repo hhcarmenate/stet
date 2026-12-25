@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "stet",
+  "description": "An editorial team of AI agents that won't let a post through until its sources hold up.",
+  "owner": {"name": "Henry Carmenate", "url": "https://github.com/hhcarmenate"},
+  "plugins": [
+    {"name": "stet", "source": "./", "description": "An editorial team of AI agents that won't let a post through until its sources hold up."}
+  ]
+}

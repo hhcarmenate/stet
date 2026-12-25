@@ -1,0 +1,32 @@
+{
+  "version": 7,
+  "start": "START",
+  "max_reviews": 3,
+  "max_researches": 2,
+  "steps": {
+    "START": {"next": "RESEARCH"},
+    "RESEARCH": {
+      "role": "researcher", "save": "report", "next": "WRITE", "count_research": true,
+      "inputs": {"topic": "request.topic", "as_of": "request.as_of"},
+      "optional_inputs": {"previous_report": "report", "feedback": "review.feedback", "human_instructions": "instructions"}
+    },
+    "WRITE": {
+      "role": "writer", "save": "draft", "next": "REVIEW",
+      "inputs": {"topic": "request.topic", "report": "report", "style_guide": "style"},
+      "optional_inputs": {"feedback": "review.feedback", "human_instructions": "instructions", "previous_draft": "draft", "editorial_history": "history"}
+    },
+    "REVIEW": {
+      "role": "editor", "save": "review", "branch_on": "decision", "count_review": true,
+      "routes": {
+        "APPROVED": "APPROVED", "REJECTED": "REJECTED", "REVISION_REQUIRED": "WRITE", "RESEARCH_REQUIRED": "RESEARCH"
+      },
+      "limit_routes": [
+        {"when": ["REVISION_REQUIRED", "RESEARCH_REQUIRED"], "counter": "reviews", "next": "REVIEW_LIMIT_REACHED"},
+        {"when": ["RESEARCH_REQUIRED"], "counter": "researches", "next": "RESEARCH_LIMIT_REACHED"}
+      ],
+      "inputs": {"topic": "request.topic", "report": "report", "draft": "draft"},
+      "optional_inputs": {"human_instructions": "instructions", "editorial_history": "history"}
+    }
+  },
+  "terminals": ["APPROVED", "REJECTED", "REVIEW_LIMIT_REACHED", "RESEARCH_LIMIT_REACHED"]
+}

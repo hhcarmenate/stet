@@ -1,0 +1,204 @@
+{
+  "id": "00000000-0000-4000-8000-000000000014",
+  "stage": "WRITE",
+  "role": "writer",
+  "capability": "none",
+  "started_at": "2026-01-01T22:06:23.2381154Z",
+  "inputs": {
+    "feedback": [
+      {
+        "criterion": "accuracy",
+        "detail": "Synthetic detail 16."
+      },
+      {
+        "criterion": "clarity",
+        "detail": "Synthetic detail 17."
+      },
+      {
+        "criterion": "voice",
+        "detail": "Synthetic detail 18."
+      },
+      {
+        "criterion": "evidence",
+        "detail": "Synthetic detail 19."
+      },
+      {
+        "criterion": "usefulness",
+        "detail": "Synthetic detail 20."
+      }
+    ],
+    "human_instructions": "Synthetic instructions 2.",
+    "previous_draft": {
+      "claim_sources": [
+        {
+          "claim": "Synthetic claim 36.",
+          "urls": [
+            "https://example.invalid/source-1"
+          ]
+        },
+        {
+          "claim": "Synthetic claim 37.",
+          "urls": [
+            "https://example.invalid/source-1"
+          ]
+        },
+        {
+          "claim": "Synthetic claim 20.",
+          "urls": [
+            "https://example.invalid/source-1"
+          ]
+        },
+        {
+          "claim": "Synthetic claim 21.",
+          "urls": [
+            "https://example.invalid/source-3"
+          ]
+        },
+        {
+          "claim": "Synthetic claim 38.",
+          "urls": [
+            "https://example.invalid/source-7"
+          ]
+        },
+        {
+          "claim": "Synthetic claim 39.",
+          "urls": [
+            "https://example.invalid/source-2"
+          ]
+        },
+        {
+          "claim": "Synthetic claim 40.",
+          "urls": [
+            "https://example.invalid/source-2"
+          ]
+        }
+      ],
+      "language": "English",
+      "post": "Synthetic post 5."
+    },
+    "report": {
+      "angle": "Synthetic angle 3.",
+      "findings": [
+        {
+          "claim": "Synthetic claim 41.",
+          "evidence": "Synthetic evidence 15.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 28.",
+          "locator": "Synthetic locator 13.",
+          "published_on": "undated",
+          "title": "Synthetic title 10.",
+          "url": "https://example.invalid/source-9"
+        },
+        {
+          "claim": "Synthetic claim 42.",
+          "evidence": "Synthetic evidence 16.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 29.",
+          "locator": "Synthetic locator 14.",
+          "published_on": "undated",
+          "title": "Synthetic title 11.",
+          "url": "https://example.invalid/source-10"
+        },
+        {
+          "claim": "Synthetic claim 43.",
+          "evidence": "Synthetic evidence 17.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 30.",
+          "locator": "Synthetic locator 15.",
+          "published_on": "undated",
+          "title": "Synthetic title 12.",
+          "url": "https://example.invalid/source-11"
+        },
+        {
+          "claim": "Synthetic claim 44.",
+          "evidence": "Synthetic evidence 18.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 31.",
+          "locator": "Synthetic locator 16.",
+          "published_on": "undated",
+          "title": "Synthetic title 13.",
+          "url": "https://example.invalid/source-12"
+        },
+        {
+          "claim": "Synthetic claim 45.",
+          "evidence": "Synthetic evidence 19.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 32.",
+          "locator": "Synthetic locator 17.",
+          "published_on": "undated",
+          "title": "Synthetic title 14.",
+          "url": "https://example.invalid/source-13"
+        },
+        {
+          "claim": "Synthetic claim 46.",
+          "evidence": "Synthetic evidence 20.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 33.",
+          "locator": "Synthetic locator 18.",
+          "published_on": "undated",
+          "title": "Synthetic title 15.",
+          "url": "https://example.invalid/source-14"
+        },
+        {
+          "claim": "Synthetic claim 47.",
+          "evidence": "Synthetic evidence 21.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 34.",
+          "locator": "Synthetic locator 19.",
+          "published_on": "undated",
+          "title": "Synthetic title 16.",
+          "url": "https://example.invalid/source-15"
+        },
+        {
+          "claim": "Synthetic claim 48.",
+          "evidence": "Synthetic evidence 22.",
+          "kind": "verified_fact",
+          "limitations": "Synthetic limitation 35.",
+          "locator": "Synthetic locator 20.",
+          "published_on": "undated",
+          "title": "Synthetic title 1.",
+          "url": "https://example.invalid/source-1"
+        },
+        {
+          "claim": "Synthetic claim 49.",
+          "evidence": "Synthetic evidence 23.",
+          "kind": "inference",
+          "limitations": "Synthetic limitation 36.",
+          "locator": "Synthetic locator 21.",
+          "published_on": "undated",
+          "title": "Synthetic title 17.",
+          "url": "https://example.invalid/source-16"
+        },
+        {
+          "claim": "Synthetic claim 50.",
+          "evidence": "Synthetic evidence 24.",
+          "kind": "inference",
+          "limitations": "Synthetic limitation 37.",
+          "locator": "Synthetic locator 22.",
+          "published_on": "2026-09-21",
+          "title": "Synthetic title 9.",
+          "url": "https://example.invalid/source-8"
+        }
+      ],
+      "freshness_check": "Synthetic freshness check 3.",
+      "limitations": [
+        "Synthetic limitation 38.",
+        "Synthetic limitation 39.",
+        "Synthetic limitation 40.",
+        "Synthetic limitation 41.",
+        "Synthetic limitation 42.",
+        "Synthetic limitation 43.",
+        "Synthetic limitation 44.",
+        "Synthetic limitation 45."
+      ]
+    },
+    "style_guide": "Synthetic style guide 1.",
+    "topic": "Synthetic topic 1."
+  },
+  "parent_artifacts": {
+    "feedback": "14-review-v05.json",
+    "human_instructions": "15-resume.json",
+    "previous_draft": "13-draft-v05.json",
+    "report": "16-report-v03.json"
+  }
+}

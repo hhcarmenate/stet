@@ -1,0 +1,29 @@
+{
+  "decision": "REVISION_REQUIRED",
+  "feedback": [
+    {
+      "criterion": "voice",
+      "detail": "Synthetic detail 26."
+    },
+    {
+      "criterion": "accuracy",
+      "detail": "Synthetic detail 27."
+    },
+    {
+      "criterion": "focus",
+      "detail": "Synthetic detail 28."
+    },
+    {
+      "criterion": "clarity",
+      "detail": "Synthetic detail 29."
+    },
+    {
+      "criterion": "usefulness",
+      "detail": "Synthetic detail 30."
+    },
+    {
+      "criterion": "evidence",
+      "detail": "Synthetic detail 31."
+    }
+  ]
+}

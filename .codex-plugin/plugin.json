@@ -1,0 +1,21 @@
+{
+  "name": "stet",
+  "version": "0.1.0",
+  "description": "An editorial team of AI agents that won't let a post through until its sources hold up.",
+  "author": {"name": "Henry Carmenate", "url": "https://github.com/hhcarmenate"},
+  "homepage": "https://github.com/hhcarmenate/stet",
+  "repository": "https://github.com/hhcarmenate/stet",
+  "license": "MIT",
+  "keywords": ["writing", "linkedin", "editorial", "agents", "research"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Stet",
+    "shortDescription": "Sourced technical posts with an editorial gate",
+    "longDescription": "An editorial team of AI agents that won't let a post through until its sources hold up.",
+    "developerName": "Henry Carmenate",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/hhcarmenate/stet",
+    "defaultPrompt": ["Write a sourced LinkedIn post about database migrations"]
+  }
+}

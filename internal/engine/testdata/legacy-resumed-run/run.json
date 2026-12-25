@@ -1,0 +1,13 @@
+{
+  "request": {
+    "topic": "Synthetic topic 1.",
+    "language": "English",
+    "max_reviews": 3,
+    "max_researches": 2
+  },
+  "run_id": "20260101T190938Z-0000000001",
+  "runtime": "claude",
+  "started_at": "2026-01-01T19:09:38.7409121Z",
+  "status": "RUNNING",
+  "workflow_version": 3
+}

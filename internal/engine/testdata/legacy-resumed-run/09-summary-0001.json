@@ -1,0 +1,85 @@
+{
+  "run_id": "20260101T190938Z-0000000001",
+  "directory": "/runs/20260101T190938Z-0000000001",
+  "runtime": "claude",
+  "status": "REVIEW_LIMIT_REACHED",
+  "stage": "REVIEW",
+  "reviews": 5,
+  "researches": 2,
+  "latest_artifacts": {
+    "draft": "13-draft-v05.json",
+    "instructions": "09-resume.json",
+    "previous_draft": "07-draft-v03.json",
+    "report": "10-report-v02.json",
+    "review": "14-review-v05.json"
+  },
+  "sources": [
+    {
+      "title": "Synthetic title 1.",
+      "url": "https://example.invalid/source-1",
+      "locator": "Synthetic locator 1.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 1.",
+      "url": "https://example.invalid/source-1",
+      "locator": "Synthetic locator 2.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 4.",
+      "url": "https://example.invalid/source-3",
+      "locator": "Synthetic locator 8.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 8.",
+      "url": "https://example.invalid/source-7",
+      "locator": "Synthetic locator 9.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 3.",
+      "url": "https://example.invalid/source-2",
+      "locator": "Synthetic locator 10.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 3.",
+      "url": "https://example.invalid/source-2",
+      "locator": "Synthetic locator 11.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 9.",
+      "url": "https://example.invalid/source-8",
+      "locator": "Synthetic locator 12.",
+      "published_on": "2026-09-21"
+    }
+  ],
+  "editorial_decision": {
+    "decision": "REVISION_REQUIRED",
+    "feedback": [
+      {
+        "criterion": "accuracy",
+        "detail": "Synthetic detail 16."
+      },
+      {
+        "criterion": "clarity",
+        "detail": "Synthetic detail 17."
+      },
+      {
+        "criterion": "voice",
+        "detail": "Synthetic detail 18."
+      },
+      {
+        "criterion": "evidence",
+        "detail": "Synthetic detail 19."
+      },
+      {
+        "criterion": "usefulness",
+        "detail": "Synthetic detail 20."
+      }
+    ]
+  }
+}

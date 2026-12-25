@@ -1,0 +1,84 @@
+{
+  "angle": "Synthetic angle 1.",
+  "freshness_check": "Synthetic freshness check 1.",
+  "findings": [
+    {
+      "title": "Synthetic title 1.",
+      "url": "https://example.invalid/source-1",
+      "locator": "Synthetic locator 1.",
+      "published_on": "undated",
+      "claim": "Synthetic claim 1.",
+      "evidence": "Synthetic evidence 1.",
+      "kind": "verified_fact",
+      "limitations": "Synthetic limitation 1."
+    },
+    {
+      "title": "Synthetic title 2.",
+      "url": "https://example.invalid/source-1",
+      "locator": "Synthetic locator 2.",
+      "published_on": "undated",
+      "claim": "Synthetic claim 2.",
+      "evidence": "Synthetic evidence 2.",
+      "kind": "verified_fact",
+      "limitations": "Synthetic limitation 2."
+    },
+    {
+      "title": "Synthetic title 3.",
+      "url": "https://example.invalid/source-2",
+      "locator": "Synthetic locator 3.",
+      "published_on": "undated",
+      "claim": "Synthetic claim 3.",
+      "evidence": "Synthetic evidence 3.",
+      "kind": "verified_fact",
+      "limitations": "Synthetic limitation 3."
+    },
+    {
+      "title": "Synthetic title 4.",
+      "url": "https://example.invalid/source-3",
+      "locator": "Synthetic locator 4.",
+      "published_on": "undated",
+      "claim": "Synthetic claim 4.",
+      "evidence": "Synthetic evidence 4.",
+      "kind": "verified_fact",
+      "limitations": "Synthetic limitation 4."
+    },
+    {
+      "title": "Synthetic title 5.",
+      "url": "https://example.invalid/source-4",
+      "locator": "Synthetic locator 5.",
+      "published_on": "2026-12",
+      "claim": "Synthetic claim 5.",
+      "evidence": "Synthetic evidence 5.",
+      "kind": "verified_fact",
+      "limitations": "Synthetic limitation 5."
+    },
+    {
+      "title": "Synthetic title 6.",
+      "url": "https://example.invalid/source-5",
+      "locator": "Synthetic locator 6.",
+      "published_on": "2026-07-09",
+      "claim": "Synthetic claim 6.",
+      "evidence": "Synthetic evidence 6.",
+      "kind": "verified_fact",
+      "limitations": "Synthetic limitation 6."
+    },
+    {
+      "title": "Synthetic title 7.",
+      "url": "https://example.invalid/source-6",
+      "locator": "Synthetic locator 7.",
+      "published_on": "undated",
+      "claim": "Synthetic claim 7.",
+      "evidence": "Synthetic evidence 7.",
+      "kind": "inference",
+      "limitations": "Synthetic limitation 7."
+    }
+  ],
+  "limitations": [
+    "Synthetic limitation 8.",
+    "Synthetic limitation 9.",
+    "Synthetic limitation 10.",
+    "Synthetic limitation 11.",
+    "Synthetic limitation 12.",
+    "Synthetic limitation 13."
+  ]
+}

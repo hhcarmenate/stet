@@ -1,0 +1,11 @@
+{
+  "authorized": true,
+  "instructions": "Synthetic instructions 2.",
+  "at": "2026-01-01T22:04:26.3763774Z",
+  "from": "REVIEW_LIMIT_REACHED",
+  "next": "RESEARCH",
+  "additional_reviews": 2,
+  "additional_researches": 1,
+  "max_reviews": 7,
+  "max_researches": 3
+}

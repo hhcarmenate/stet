@@ -1,0 +1,19 @@
+{
+  "type": "object", "additionalProperties": false, "required": ["decision", "feedback", "opinions_to_confirm"],
+  "properties": {
+    "decision": {"type": "string", "enum": ["APPROVED", "REVISION_REQUIRED", "RESEARCH_REQUIRED", "REJECTED"]},
+    "opinions_to_confirm": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "experiences_to_confirm": {"type": "array", "items": {"type": "string", "minLength": 1}},
+    "feedback": {"type": "array", "minItems": 1, "items": {
+      "type": "object", "additionalProperties": false, "required": ["severity", "origin", "criterion", "detail", "justification"],
+      "properties": {
+        "material_issue": {"type": "string", "enum": ["TOPIC_DRIFT", "UNSUPPORTED_CENTRAL_CLAIM", "CONTRADICTORY_RECOMMENDATION"]},
+        "severity": {"type": "string", "enum": ["BLOCKER", "SUGGESTION"]},
+        "origin": {"type": "string", "enum": ["NEW", "UNRESOLVED", "INTRODUCED", "MISSED", "REVERSAL"]},
+        "justification": {"type": "string", "minLength": 1},
+        "criterion": {"type": "string", "enum": ["accuracy", "evidence", "freshness", "focus", "voice", "clarity", "originality", "usefulness", "professional_value"]},
+        "detail": {"type": "string", "minLength": 1}
+      }
+    }}
+  }
+}

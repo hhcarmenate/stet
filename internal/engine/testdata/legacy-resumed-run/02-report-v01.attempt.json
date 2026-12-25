@@ -1,0 +1,12 @@
+{
+  "id": "00000000-0000-4000-8000-000000000001",
+  "stage": "RESEARCH",
+  "role": "researcher",
+  "capability": "web-read",
+  "started_at": "2026-01-01T19:09:38.7907543Z",
+  "inputs": {
+    "as_of": "2026-01-01",
+    "topic": "Synthetic topic 1."
+  },
+  "parent_artifacts": {}
+}

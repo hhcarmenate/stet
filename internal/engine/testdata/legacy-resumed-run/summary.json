@@ -1,0 +1,83 @@
+{
+  "run_id": "20260101T190938Z-0000000001",
+  "directory": "/runs/20260101T190938Z-0000000001",
+  "runtime": "claude",
+  "status": "REVIEW_LIMIT_REACHED",
+  "stage": "REVIEW",
+  "reviews": 3,
+  "researches": 1,
+  "latest_artifacts": {
+    "draft": "07-draft-v03.json",
+    "report": "02-report-v01.json",
+    "review": "08-review-v03.json"
+  },
+  "sources": [
+    {
+      "title": "Synthetic title 1.",
+      "url": "https://example.invalid/source-1",
+      "locator": "Synthetic locator 1.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 2.",
+      "url": "https://example.invalid/source-1",
+      "locator": "Synthetic locator 2.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 3.",
+      "url": "https://example.invalid/source-2",
+      "locator": "Synthetic locator 3.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 4.",
+      "url": "https://example.invalid/source-3",
+      "locator": "Synthetic locator 4.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 5.",
+      "url": "https://example.invalid/source-4",
+      "locator": "Synthetic locator 5.",
+      "published_on": "2026-12"
+    },
+    {
+      "title": "Synthetic title 6.",
+      "url": "https://example.invalid/source-5",
+      "locator": "Synthetic locator 6.",
+      "published_on": "2026-07-09"
+    },
+    {
+      "title": "Synthetic title 7.",
+      "url": "https://example.invalid/source-6",
+      "locator": "Synthetic locator 7.",
+      "published_on": "undated"
+    }
+  ],
+  "editorial_decision": {
+    "decision": "REVISION_REQUIRED",
+    "feedback": [
+      {
+        "criterion": "freshness",
+        "detail": "Synthetic detail 11."
+      },
+      {
+        "criterion": "usefulness",
+        "detail": "Synthetic detail 12."
+      },
+      {
+        "criterion": "accuracy",
+        "detail": "Synthetic detail 13."
+      },
+      {
+        "criterion": "clarity",
+        "detail": "Synthetic detail 14."
+      },
+      {
+        "criterion": "voice",
+        "detail": "Synthetic detail 15."
+      }
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "run_id": "20260101T190938Z-0000000001",
+  "directory": "/runs/20260101T190938Z-0000000001",
+  "runtime": "claude",
+  "status": "REVIEW_LIMIT_REACHED",
+  "stage": "REVIEW",
+  "reviews": 7,
+  "researches": 3,
+  "latest_artifacts": {
+    "draft": "19-draft-v07.json",
+    "instructions": "15-resume.json",
+    "previous_draft": "13-draft-v05.json",
+    "report": "16-report-v03.json",
+    "review": "20-review-v07.json"
+  },
+  "sources": [
+    {
+      "title": "Synthetic title 10.",
+      "url": "https://example.invalid/source-9",
+      "locator": "Synthetic locator 13.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 11.",
+      "url": "https://example.invalid/source-10",
+      "locator": "Synthetic locator 14.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 12.",
+      "url": "https://example.invalid/source-11",
+      "locator": "Synthetic locator 15.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 13.",
+      "url": "https://example.invalid/source-12",
+      "locator": "Synthetic locator 16.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 14.",
+      "url": "https://example.invalid/source-13",
+      "locator": "Synthetic locator 17.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 15.",
+      "url": "https://example.invalid/source-14",
+      "locator": "Synthetic locator 18.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 16.",
+      "url": "https://example.invalid/source-15",
+      "locator": "Synthetic locator 19.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 1.",
+      "url": "https://example.invalid/source-1",
+      "locator": "Synthetic locator 20.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 17.",
+      "url": "https://example.invalid/source-16",
+      "locator": "Synthetic locator 21.",
+      "published_on": "undated"
+    },
+    {
+      "title": "Synthetic title 9.",
+      "url": "https://example.invalid/source-8",
+      "locator": "Synthetic locator 22.",
+      "published_on": "2026-09-21"
+    }
+  ],
+  "editorial_decision": {
+    "decision": "REVISION_REQUIRED",
+    "feedback": [
+      {
+        "criterion": "voice",
+        "detail": "Synthetic detail 26."
+      },
+      {
+        "criterion": "accuracy",
+        "detail": "Synthetic detail 27."
+      },
+      {
+        "criterion": "focus",
+        "detail": "Synthetic detail 28."
+      },
+      {
+        "criterion": "clarity",
+        "detail": "Synthetic detail 29."
+      },
+      {
+        "criterion": "usefulness",
+        "detail": "Synthetic detail 30."
+      },
+      {
+        "criterion": "evidence",
+        "detail": "Synthetic detail 31."
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "from": "REVIEW",
+  "next": "REVIEW_LIMIT_REACHED",
+  "reviews": 5,
+  "researches": 2,
+  "at": "2026-01-01T19:29:47.1783401Z"
+}
