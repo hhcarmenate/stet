@@ -1,0 +1,15 @@
+{
+  "type": "object", "additionalProperties": false, "required": ["as_of", "count"],
+  "properties": {
+    "area": {"type": "string", "minLength": 1},
+    "as_of": {"type": "string", "minLength": 1},
+    "count": {"type": "string", "minLength": 1},
+    "previous_topics": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["topic"],
+      "properties": {
+        "topic": {"type": "string", "minLength": 1},
+        "angle": {"type": "string", "minLength": 1}
+      }
+    }}
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "scout": {"prompt": "prompts/scout.md", "input": "schemas/scout-input.json", "output": "schemas/ideas.json", "capability": "web-read"},
   "researcher": {"prompt": "prompts/researcher.md", "input": "schemas/research-input.json", "output": "schemas/report.json", "capability": "web-read"},
   "writer": {"prompt": "prompts/writer.md", "input": "schemas/write-input.json", "output": "schemas/draft.json", "capability": "none"},
   "checker": {"prompt": "prompts/checker.md", "input": "schemas/check-input.json", "output": "schemas/check.json", "capability": "web-read"},

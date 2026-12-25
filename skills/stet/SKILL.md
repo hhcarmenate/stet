@@ -1,6 +1,6 @@
 ---
 name: stet
-description: Turn a technical topic into a sourced LinkedIn draft using separate AI researcher, writer and editor sessions. Use when the user asks for a technical LinkedIn post or article, or wants to deliver, confirm or resume a previous Stet run.
+description: Turn a technical topic into a sourced LinkedIn draft using separate AI researcher, writer and editor sessions. Use when the user asks for a technical LinkedIn post or article, wants ideas for one, or wants to deliver, confirm or resume a previous Stet run.
 license: MIT
 compatibility: Requires the stet command, plus Claude Code 2.1.354 or later (2.1 series) signed in with a personal Pro, Max or Ultra subscription, and internet access.
 ---
@@ -10,6 +10,16 @@ Stet does the editorial work. Your job is to run its command and report the resu
 ## Before the first run
 
 Run `stet --version`. If the command is missing, tell the user it has to be installed and point them to https://github.com/hhcarmenate/stet#install. Do not install it without asking.
+
+## Suggest topics
+
+When the user wants ideas, or asks for a post without a topic and would like options, run:
+
+```text
+stet --suggest --ideas 5 -- 'optional area'
+```
+
+Leave out `--` and the area when there is none. Show each idea with its `angle`, `objection` and `sources`, and let the user choose. Then create the draft with the exact `topic` of the one they pick. Do not choose for them.
 
 ## Create a draft
 

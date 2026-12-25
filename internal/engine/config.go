@@ -77,7 +77,7 @@ func Load(files fs.FS) (*Engine, error) {
 	engine.style = string(style)
 	for name, spec := range engine.roles {
 		expected := NoTools
-		if name == "researcher" {
+		if name == "researcher" || name == "scout" {
 			expected = WebRead
 		}
 		if name == "checker" {
