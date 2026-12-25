@@ -29,6 +29,14 @@ func (a Adapter) Invoke(ctx context.Context, request engine.Invocation) (engine.
 	}
 	var output json.RawMessage
 	switch request.Role {
+	case "scout":
+		output = json.RawMessage(`{"ideas":[{
+			"topic":"Whether reviewers should see every draft of a document or only the last one.",
+			"angle":"Hiding earlier drafts makes reviews slower.",
+			"objection":"Old drafts distract reviewers from the text they have to approve.",
+			"why_now":"Offline fixture. It is not tied to anything recent.",
+			"sources":[{"title":"Editorial mock fixture","url":"https://example.invalid/editorial","published_on":"undated"}]
+		}]}`)
 	case "researcher":
 		output = json.RawMessage(`{
 			"angle":"Keep draft history visible to reviewers.",

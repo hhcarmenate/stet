@@ -53,6 +53,17 @@ You can call Stet from several agents, but **Claude Code always does the editori
 
    In Claude Code, copy [`skills/stet`](skills/stet) to `~/.claude/skills/stet` instead of installing the plugin if you prefer the shorter `/stet <topic>`.
 
+## Not sure what to write about?
+
+```text
+stet --suggest
+stet --suggest --ideas 3 -- "database performance"
+```
+
+A scout searches the web and proposes topics. Each one comes with the claim you would defend, the best objection to it, why it matters now and the pages it relies on. It skips topics from your approved runs in `~/.stet/runs`. Pick one and pass its `topic` to `stet`.
+
+The sources in a suggestion are a starting point. The full research, the review and the approval happen when you run the topic.
+
 ## Use it from the terminal
 
 ```text

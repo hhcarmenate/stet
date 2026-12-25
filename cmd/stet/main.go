@@ -36,6 +36,7 @@ func run(ctx context.Context, args []string) error {
 	flags := flag.NewFlagSet("stet", flag.ContinueOnError)
 	flags.Usage = func() {
 		fmt.Fprintln(flags.Output(), "Usage: stet [options] -- <topic>")
+		fmt.Fprintln(flags.Output(), "       stet [options] --suggest [-- <area>]")
 		fmt.Fprintln(flags.Output(), "       stet [options] --deliver <run-directory>")
 		fmt.Fprintln(flags.Output(), "       stet --confirm <run-directory> --draft-sha256 <sha256>")
 		fmt.Fprintln(flags.Output(), "       stet --resume <run-directory> --authorize-resume --instructions <brief> [additional budget options]")
@@ -52,6 +53,8 @@ func run(ctx context.Context, args []string) error {
 	outputDir := flags.String("output-dir", "", "local directory for run artifacts (default $STET_HOME/runs or ~/.stet/runs)")
 	showVersion := flags.Bool("version", false, "print the version and exit")
 	topicFile := flags.String("topic-file", "", "read topic from a UTF-8 file instead of an argument")
+	suggest := flags.Bool("suggest", false, "propose topics instead of writing a post; the argument narrows the area")
+	ideas := flags.Int("ideas", 5, "number of topics for --suggest")
 	deliveryDir := flags.String("deliver", "", "verify and deliver an existing run; re-review a changed draft")
 	confirmDir := flags.String("confirm", "", "explicitly confirm the whole approved draft as a human")
 	confirmHash := flags.String("draft-sha256", "", "exact approved draft hash for --confirm")
@@ -73,7 +76,7 @@ func run(ctx context.Context, args []string) error {
 	}
 	topic := strings.Join(flags.Args(), " ")
 	if *confirmDir != "" {
-		if flags.NArg() != 0 || *topicFile != "" || *deliveryDir != "" || *resumeDir != "" ||
+		if *suggest || flags.NArg() != 0 || *topicFile != "" || *deliveryDir != "" || *resumeDir != "" ||
 			*authorized || *instructions != "" || *additionalReviews != 0 || *additionalResearches != 0 || *researchFirst {
 			return fmt.Errorf("--confirm is a standalone operation")
 		}
@@ -94,6 +97,9 @@ func run(ctx context.Context, args []string) error {
 	}
 	if *resumeDir == "" && (*authorized || *instructions != "" || *additionalReviews != 0 || *additionalResearches != 0 || *researchFirst) {
 		return fmt.Errorf("continuation options require --resume")
+	}
+	if *suggest && (*confirmDir != "" || *deliveryDir != "" || *resumeDir != "") {
+		return fmt.Errorf("--suggest is a standalone operation")
 	}
 	if *topicFile != "" {
 		if flags.NArg() != 0 {
@@ -126,6 +132,21 @@ func run(ctx context.Context, args []string) error {
 	if err != nil {
 		return err
 	}
+	if *suggest {
+		home, err := stetHome()
+		if err != nil {
+			return err
+		}
+		runs := *outputDir
+		if runs == "" {
+			runs = filepath.Join(home, "runs")
+		}
+		result, err := workflow.Suggest(ctx, runtime, filepath.Join(home, "ideas"), engine.SuggestRequest{Area: topic, Count: *ideas, RunsDir: runs})
+		if err != nil {
+			return err
+		}
+		return printJSON(result)
+	}
 	var summary engine.Summary
 	if *resumeDir != "" {
 		summary, err = workflow.Resume(ctx, runtime, *resumeDir, engine.ResumeRequest{
@@ -151,15 +172,16 @@ func run(ctx context.Context, args []string) error {
 
 // defaultOutputDir keeps runs out of whatever project the caller is working in.
 func defaultOutputDir() (string, error) {
-	home := os.Getenv("STET_HOME")
-	if home == "" {
-		user, err := os.UserHomeDir()
-		if err != nil {
-			return "", err
-		}
-		home = filepath.Join(user, ".stet")
+	home, err := stetHome()
+	return filepath.Join(home, "runs"), err
+}
+
+func stetHome() (string, error) {
+	if home := os.Getenv("STET_HOME"); home != "" {
+		return home, nil
 	}
-	return filepath.Join(home, "runs"), nil
+	user, err := os.UserHomeDir()
+	return filepath.Join(user, ".stet"), err
 }
 
 func buildVersion() string {
@@ -172,8 +194,10 @@ func buildVersion() string {
 	return "(devel)"
 }
 
-func printSummary(summary engine.Summary) error {
+func printSummary(summary engine.Summary) error { return printJSON(summary) }
+
+func printJSON(value any) error {
 	encoder := json.NewEncoder(os.Stdout)
 	encoder.SetIndent("", "  ")
-	return encoder.Encode(summary)
+	return encoder.Encode(value)
 }
